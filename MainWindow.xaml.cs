@@ -17,13 +17,27 @@ namespace DeskGuard
         public MainWindow()
         {
             InitializeComponent();
+            SettingsDatabase.Initialize();
+            LoadPersistentSettings();
+        }
+
+        private void LoadPersistentSettings()
+        {
+            var settings = SettingsDatabase.LoadSettings();
+            if (settings != null)
+            {
+                PinBox.Text = settings.Value.Pin;
+                TimeoutBox.Text = settings.Value.Timeout.ToString();
+                AttemptsBox.Text = settings.Value.Attempts.ToString();
+                GraceBox.Text = settings.Value.Grace.ToString();
+            }
         }
 
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
             
-            // Registar Ctrl + Shift + L (L = 0x4C)
+            // Register Ctrl + Shift + L (L = 0x4C)
             IntPtr handle = new WindowInteropHelper(this).Handle;
             _hotkey = new GlobalHotkey((int)(GlobalHotkey.MOD_CONTROL | GlobalHotkey.MOD_SHIFT), 0x4C, handle);
             
@@ -49,7 +63,7 @@ namespace DeskGuard
 
         private void ActivateLock()
         {
-            // Se já estiver a aguardar ou bloqueado, não faz nada
+            // If already waiting or locked, do nothing
             if (!this.IsVisible) return;
 
             _pendingPin = PinBox.Text;
@@ -77,7 +91,10 @@ namespace DeskGuard
                 return;
             }
 
-            // Esconder a janela de configuração
+            // Save settings to database
+            SettingsDatabase.SaveSettings(_pendingPin, _pendingTimeout, _pendingAttempts, grace);
+
+            // Hide configuration window
             this.Hide();
 
             if (grace > 0)
@@ -99,13 +116,13 @@ namespace DeskGuard
 
         private void ShowLockWindow()
         {
-            // Abrir a janela de bloqueio
+            // Open lock window
             LockWindow lockWin = new LockWindow(_pendingPin, _pendingTimeout, _pendingAttempts);
             bool? result = lockWin.ShowDialog();
 
-            // Se voltar (desbloqueado), mostrar a configuração novamente
+            // When returning (unlocked), show configuration again
             this.Show();
-            PinBox.Text = ""; // Limpar pin por segurança
+            // We keep the pin visible now so it's loaded next time too
         }
 
         protected override void OnClosed(EventArgs e)
