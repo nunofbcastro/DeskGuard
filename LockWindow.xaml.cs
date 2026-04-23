@@ -16,19 +16,17 @@ namespace DeskGuard
         private int _maxAttempts;
         private int _attemptsUsed = 0;
         private int _currentTime;
-        private int _gracePeriod;
         private DateTime _lockStartTime;
         private DispatcherTimer _timer;
         private bool _isIntruderCaptured = false;
         private KeyboardHook _hook;
 
-        public LockWindow(string pin, int timeout, int maxAttempts, int gracePeriod)
+        public LockWindow(string pin, int timeout, int maxAttempts)
         {
             InitializeComponent();
             _correctPin = pin;
             _timeout = timeout;
             _maxAttempts = maxAttempts;
-            _gracePeriod = gracePeriod;
             _currentTime = timeout;
             _lockStartTime = DateTime.Now;
 
@@ -113,12 +111,6 @@ namespace DeskGuard
 
         private void OnInteraction(object sender, EventArgs e)
         {
-            // Se ainda estiver no período de carência (espera), ignorar
-            if ((DateTime.Now - _lockStartTime).TotalSeconds < _gracePeriod)
-            {
-                return;
-            }
-
             if (PinOverlay.Visibility != Visibility.Visible)
             {
                 PinOverlay.Visibility = Visibility.Visible;

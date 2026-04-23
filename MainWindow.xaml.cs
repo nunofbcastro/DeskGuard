@@ -8,6 +8,10 @@ namespace DeskGuard
     {
         private GlobalHotkey _hotkey;
         private const int HOTKEY_ID = 9000;
+        private DispatcherTimer _graceTimer;
+        private string _pendingPin = "";
+        private int _pendingTimeout;
+        private int _pendingAttempts;
 
         public MainWindow()
         {
@@ -44,23 +48,23 @@ namespace DeskGuard
 
         private void ActivateLock()
         {
-            // Se já estiver bloqueado ou invisível, não faz nada
+            // Se já estiver a aguardar ou bloqueado, não faz nada
             if (!this.IsVisible) return;
 
-            string pin = PinBox.Text;
-            if (string.IsNullOrWhiteSpace(pin))
+            _pendingPin = PinBox.Text;
+            if (string.IsNullOrWhiteSpace(_pendingPin))
             {
                 MessageBox.Show("Please set a PIN before locking.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            if (!int.TryParse(TimeoutBox.Text, out int timeout) || timeout <= 0)
+            if (!int.TryParse(TimeoutBox.Text, out _pendingTimeout) || _pendingTimeout <= 0)
             {
                 MessageBox.Show("Timeout must be a valid number greater than 0.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            if (!int.TryParse(AttemptsBox.Text, out int attempts) || attempts <= 0)
+            if (!int.TryParse(AttemptsBox.Text, out _pendingAttempts) || _pendingAttempts <= 0)
             {
                 MessageBox.Show("Attempts must be a number greater than 0.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
@@ -75,8 +79,27 @@ namespace DeskGuard
             // Esconder a janela de configuração
             this.Hide();
 
+            if (grace > 0)
+            {
+                _graceTimer = new System.Windows.Threading.DispatcherTimer();
+                _graceTimer.Interval = TimeSpan.FromSeconds(grace);
+                _graceTimer.Tick += (s, e) =>
+                {
+                    _graceTimer.Stop();
+                    ShowLockWindow();
+                };
+                _graceTimer.Start();
+            }
+            else
+            {
+                ShowLockWindow();
+            }
+        }
+
+        private void ShowLockWindow()
+        {
             // Abrir a janela de bloqueio
-            LockWindow lockWin = new LockWindow(pin, timeout, attempts, grace);
+            LockWindow lockWin = new LockWindow(_pendingPin, _pendingTimeout, _pendingAttempts);
             bool? result = lockWin.ShowDialog();
 
             // Se voltar (desbloqueado), mostrar a configuração novamente
