@@ -13,6 +13,7 @@ namespace DeskGuard
         private string _pendingPin = "";
         private int _pendingTimeout;
         private int _pendingAttempts;
+        private bool _isExiting = false;
 
         public MainWindow()
         {
@@ -31,6 +32,38 @@ namespace DeskGuard
                 AttemptsBox.Text = settings.Value.Attempts.ToString();
                 GraceBox.Text = settings.Value.Grace.ToString();
             }
+        }
+
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (!_isExiting)
+            {
+                e.Cancel = true;
+                this.Hide();
+            }
+        }
+
+        private void NotifyIcon_TrayMouseDoubleClick(object sender, RoutedEventArgs e)
+        {
+            ShowConfiguration();
+        }
+
+        private void Open_Click(object sender, RoutedEventArgs e)
+        {
+            ShowConfiguration();
+        }
+
+        private void Exit_Click(object sender, RoutedEventArgs e)
+        {
+            _isExiting = true;
+            this.Close();
+        }
+
+        private void ShowConfiguration()
+        {
+            this.Show();
+            this.WindowState = WindowState.Normal;
+            this.Activate();
         }
 
         protected override void OnSourceInitialized(EventArgs e)
@@ -63,30 +96,38 @@ namespace DeskGuard
 
         private void ActivateLock()
         {
-            // If already waiting or locked, do nothing
-            if (!this.IsVisible) return;
+            // If already locked (LockWindow is active), do nothing
+            // We check this by checking if any LockWindow is open
+            foreach (Window win in Application.Current.Windows)
+            {
+                if (win is LockWindow) return;
+            }
 
             _pendingPin = PinBox.Text;
             if (string.IsNullOrWhiteSpace(_pendingPin))
             {
+                ShowConfiguration();
                 MessageBox.Show("Please set a PIN before locking.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (!int.TryParse(TimeoutBox.Text, out _pendingTimeout) || _pendingTimeout <= 0)
             {
+                ShowConfiguration();
                 MessageBox.Show("Timeout must be a valid number greater than 0.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (!int.TryParse(AttemptsBox.Text, out _pendingAttempts) || _pendingAttempts <= 0)
             {
+                ShowConfiguration();
                 MessageBox.Show("Attempts must be a number greater than 0.", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (!int.TryParse(GraceBox.Text, out int grace) || grace < 0)
             {
+                ShowConfiguration();
                 MessageBox.Show("Wait time must be a valid number (0 or more).", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -121,13 +162,13 @@ namespace DeskGuard
             bool? result = lockWin.ShowDialog();
 
             // When returning (unlocked), show configuration again
-            this.Show();
-            // We keep the pin visible now so it's loaded next time too
+            ShowConfiguration();
         }
 
         protected override void OnClosed(EventArgs e)
         {
             _hotkey?.Unregister();
+            NotifyIcon.Dispose();
             base.OnClosed(e);
         }
     }
