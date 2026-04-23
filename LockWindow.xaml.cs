@@ -20,6 +20,8 @@ namespace DeskGuard
         private DispatcherTimer _timer;
         private bool _isIntruderCaptured = false;
         private KeyboardHook _hook;
+        private System.Windows.Point _initialMousePosition;
+        private bool _hasInitialPosition = false;
 
         public LockWindow(string pin, int timeout, int maxAttempts)
         {
@@ -46,8 +48,27 @@ namespace DeskGuard
             _hook.Hook();
 
             // Eventos de interação global na janela
-            this.MouseMove += OnInteraction;
+            this.MouseMove += OnMouseMove;
             this.KeyDown += OnInteraction;
+        }
+
+        private void OnMouseMove(object sender, MouseEventArgs e)
+        {
+            var currentPos = e.GetPosition(this);
+
+            if (!_hasInitialPosition)
+            {
+                _initialMousePosition = currentPos;
+                _hasInitialPosition = true;
+                return;
+            }
+
+            // Só ativa se o rato se mexer mais de 10 pixéis (evitar micro-movimentos ou trepidação)
+            if (Math.Abs(currentPos.X - _initialMousePosition.X) > 10 || 
+                Math.Abs(currentPos.Y - _initialMousePosition.Y) > 10)
+            {
+                OnInteraction(sender, e);
+            }
         }
 
         private void PositionOverlayOnPrimaryScreen()
@@ -111,6 +132,9 @@ namespace DeskGuard
 
         private void OnInteraction(object sender, EventArgs e)
         {
+            // Ignorar interações nos primeiros 500ms para evitar falsos positivos
+            if ((DateTime.Now - _lockStartTime).TotalMilliseconds < 500) return;
+
             if (PinOverlay.Visibility != Visibility.Visible)
             {
                 PinOverlay.Visibility = Visibility.Visible;
