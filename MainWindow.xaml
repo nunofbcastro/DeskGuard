@@ -4,10 +4,10 @@
         xmlns:tb="http://www.habrahman.com/wpf/notifylib"
         xmlns:h="clr-namespace:H.NotifyIcon;assembly=H.NotifyIcon.Wpf"
         Title="DeskGuard Configuration" Height="620" Width="420" WindowStartupLocation="CenterScreen"
-        Icon="/icon.png" Closing="Window_Closing">
+        Icon="/icon.ico" Closing="Window_Closing">
     <Grid>
         <h:TaskbarIcon x:Name="NotifyIcon"
-                        IconSource="/icon.png"
+                        IconSource="/icon.ico"
                         ToolTipText="DeskGuard - Invisible Lock"
                         TrayMouseDoubleClick="NotifyIcon_TrayMouseDoubleClick">
             <h:TaskbarIcon.ContextMenu>
@@ -24,7 +24,7 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Border Padding="20">
             <StackPanel>
-            <Image Source="/icon.png" Width="64" Height="64" Margin="0,0,0,10"/>
+            <Image Source="/icon.ico" Width="64" Height="64" Margin="0,0,0,10"/>
             <TextBlock Text="DeskGuard" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20" Foreground="#007ACC"/>
             
             <TextBlock Text="Unlock PIN:" Margin="0,10,0,5"/>

@@ -4,7 +4,7 @@
         Title="DeskGuard Lock" WindowStyle="None" WindowState="Normal" 
         Topmost="True" ShowInTaskbar="False" Cursor="Arrow"
         AllowsTransparency="True" Background="Black"
-        Icon="/icon.png">
+        Icon="/icon.ico">
     <Grid Name="MainGrid">
         <!-- Background Image (Screenshot or Intruder Photo) -->
         <Image Name="BackgroundImage" Stretch="Fill" />
