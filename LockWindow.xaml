@@ -1,0 +1,37 @@
+<Window x:Class="DeskGuard.LockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DeskGuard Lock" WindowStyle="None" WindowState="Normal" 
+        Topmost="True" ShowInTaskbar="False" Cursor="Arrow"
+        AllowsTransparency="True" Background="Black"
+        Icon="icon.png">
+    <Grid Name="MainGrid">
+        <!-- Background Image (Screenshot or Intruder Photo) -->
+        <Image Name="BackgroundImage" Stretch="Fill" />
+
+        <!-- Overlay Container for Precise Positioning -->
+        <Canvas Name="OverlayCanvas">
+            <!-- PIN Entry Overlay -->
+            <Border Name="PinOverlay" Visibility="Hidden" 
+                    Background="#CC000000" CornerRadius="15" Padding="30" Width="300" Height="350">
+            <StackPanel>
+                <TextBlock Text="COMPUTER LOCKED" Foreground="White" 
+                           FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                
+                <TextBlock Name="TimerText" Text="Time remaining: --s" Foreground="Yellow" 
+                           FontSize="14" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+
+                <PasswordBox Name="PinInput" FontSize="24" HorizontalContentAlignment="Center" 
+                             Margin="0,0,0,10" KeyDown="PinInput_KeyDown"/>
+                
+                <TextBlock Name="StatusText" Text="Enter PIN to unlock" Foreground="#AAAAAA" 
+                           FontSize="12" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                
+                <Button Content="UNLOCK" Margin="0,20,0,0" Padding="10"
+                        Background="#007ACC" Foreground="White" BorderThickness="0"
+                        Click="Unlock_Click"/>
+            </StackPanel>
+        </Border>
+        </Canvas>
+    </Grid>
+</Window>
